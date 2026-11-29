@@ -12,6 +12,7 @@
 - The tesseract is a 4D rotation then perspective projection; the Calabi–Yau follows Hanson (1994) for the Fermat quintic (n = 5, 25 patches). Keep both mathematically exact.
 - Sound: one voice per stage from its `voice` record in the Atlas (`audio.js`). Modulate amplitude only, never filter frequencies at audio rate; schedule bells ahead of the audio clock.
 - To look at a stage, serve the folder (`npm run serve`) and screenshot `index.html?time=7#<id>` in headless Chrome with SwiftShader (`?time` freezes the animation clock); `file://` cannot load the Atlas.
+- Also published as a claude.ai artifact (https://claude.ai/artifact/4jfnXs4haF3JHGT7C78aGz). Republish `index.html` (without its doctype, html, head and body tags, which the host adds) with `audio.js` and `data/*.json` together. It is private (owner only).
 
 ## Commits
 
