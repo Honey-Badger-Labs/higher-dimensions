@@ -48,7 +48,10 @@ canvas:active{cursor:grabbing}
 .ladder div.time{margin-bottom:8px}
 .ladder div.time.on b{border-color:var(--observed);color:var(--observed);box-shadow:0 0 10px rgba(127,214,255,.35)}
 .hud{position:fixed;left:0;right:0;bottom:0;padding:80px 16px 16px;z-index:3;
-  background:linear-gradient(to top,rgba(3,4,10,.92) 0%,rgba(3,4,10,.84) 22%,rgba(3,4,10,.6) 46%,rgba(3,4,10,.3) 70%,rgba(3,4,10,0) 100%)}
+  background:linear-gradient(to top,rgba(3,4,10,.96) 0%,rgba(3,4,10,.92) 30%,rgba(3,4,10,.78) 55%,rgba(3,4,10,.4) 80%,rgba(3,4,10,0) 100%)}
+.read{text-shadow:0 0 2px rgba(3,4,10,.95),0 0 10px rgba(3,4,10,.9)}
+/* big screens: the text grows with them, so it stays readable at 1080p and above */
+@media (min-width:1600px) and (min-height:900px){.hud,.readout,.mark,.ladder{zoom:1.3}}
 .inner{width:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .read{display:flex;flex-direction:column;gap:6px;transition:opacity .9s ease,filter .9s ease,transform 1.1s cubic-bezier(.16,1,.3,1)}
 .read.out{opacity:0;filter:blur(8px);transform:translateY(.5em)}
@@ -105,7 +108,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 </head>
 <body>
 <canvas id="c" aria-label="A particle field that builds up dimensions from a single point to the eleven of M-theory"></canvas>
-<div class="mark shade"><span><b>Higher Dimensions</b></span><span id="ver">prototype 1.0</span></div>
+<div class="mark shade"><span><b>Higher Dimensions</b></span><span id="ver">1.0</span></div>
 <div class="readout shade" aria-live="off"><span id="size"></span><span id="pow"></span><span id="rate"></span></div>
 <div class="ladder shade" id="ladder" aria-hidden="true"></div>
 
