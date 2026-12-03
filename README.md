@@ -28,6 +28,10 @@ Every stage is labelled **Established physics**, **Mathematics**, **Speculative*
 
 [Quantum Verse](https://github.com/Honey-Badger-Labs/quantum-verse) dives through scale down to the Planck length, where this journey's extra dimensions are thought to hide.
 
+## Film
+
+`tools/film.mjs` records the journey to an MP4 with its soundtrack, frame by frame, so nothing is dropped however slow the machine. Run the **Film** workflow from the Actions tab and download the result from the run's Artifacts (a full film takes a few hours), or run it locally: see the notes at the top of the file (needs Chrome and ffmpeg; no web server). `--from` and `--to` film part of the journey, which is handy for checking one move.
+
 ## Licence
 
 The code (`index.html`, `audio.js`, `tests/`, `.github/`, `package.json`) is free for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE); commercial use needs a licence from the copyright holder (open an issue to ask). The content (the Atlas text, docs, the name and media made from the experience) is all rights reserved; see [LICENSE-CONTENT.md](LICENSE-CONTENT.md).
