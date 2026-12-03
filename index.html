@@ -198,74 +198,130 @@ void line1(){
   }
 }
 
+// ---- Flatland's shapes, carried up through the dimensions -------------------------------------------
+// Square, cube and tesseract are one recipe: drag the last shape along a new direction at right angles.
+// Directions in the order we meet them: x and z (Flatland's plane), then y (up out of it), then w.
+// Each direction keeps its colour all the way up.
+vec3 dirCol(float d){return d<.5?vec3(1.,.4,.4):d<1.5?vec3(.45,.6,1.):d<2.5?vec3(.4,1.,.5):vec3(1.,.8,.3);}
+float cDir;
+vec4 ncube(float n,float f,float u){
+  float per=exp2(n-1.),e=min(floor(f*n*per),n*per-1.),d=mod(e,n),o=floor(e/n),b=0.;
+  vec4 v=vec4(0.);
+  for(int i=0;i<4;i++){float fi=float(i);if(fi>=n)break;
+    if(fi==d)v[i]=u;else{v[i]=mod(floor(o/exp2(b)),2.)*2.-1.;b+=1.;}}
+  cDir=d;
+  return vec4(v.x,v.z,v.y,v.w);
+}
+// triangle, tetrahedron, 5-cell: each adds one corner joined to all the others (circumradius 1)
+vec4 simV(int i,float n){
+  float a=float(i)*TAU/3.;
+  if(n<2.5)return vec4(cos(a),0.,sin(a),0.);
+  vec3 b=i<3?vec3(cos(a)*.9428,-1./3.,sin(a)*.9428):vec3(0.,1.,0.);
+  if(n<3.5)return vec4(b,0.);
+  if(i==4)return vec4(0.,0.,0.,1.);
+  return vec4(b*.9682,-.25);   // sqrt(15)/4: the tetrahedron, moved back along the fourth direction
+}
+const ivec2 SE[10]=ivec2[10](ivec2(0,1),ivec2(1,2),ivec2(2,0),ivec2(0,3),ivec2(1,3),ivec2(2,3),ivec2(0,4),ivec2(1,4),ivec2(2,4),ivec2(3,4));
+vec4 simplex(float n,float f,float u){
+  float cnt=n<2.5?3.:n<3.5?6.:10.;
+  ivec2 e=SE[int(min(floor(f*cnt),cnt-1.))];
+  return mix(simV(e.x,n),simV(e.y,n),u);
+}
+// particle bands shared by Flatland, space and the fourth dimension, so each shape carries over:
+// [0,.3) square family, [.3,.4) triangle family, [.4,.55) pentagon to heptagon, [.55,.65) circle, rest scenery
+float flatJ(float k){return k<.3?1.:k<.4?0.:k<.55?2.+min(floor((k-.4)/.05),2.):5.;}
+vec2 flatC(float j){return vec2(sin(t*.11+j*1.9),cos(t*.09+j*2.6))*.95;}
+const float SZ=.2;
+
 // ---- 2: Flatland: polygons on a plane, and a Sphere passing through ----------------------------------
 void plane2(){
-  float k=s.x;
-  float per=12.,h=1.1-2.2*fract(t/per),R=.6;
-  if(k<.25){
+  float k=s.x,per=12.,h=1.1-2.2*fract(t/per),R=.6;
+  if(k<.65){
+    float j=flatJ(k),a0=t*.2+j;vec2 c=flatC(j);vec3 q;
+    C=pal(j*.17+.05)*1.2;
+    if(j==1.){float u=s.y*2.-1.;q=ncube(2.,k/.3,u).xyz*SZ*.7071;q.xz=rot(a0-.7854)*q.xz;C=dirCol(cDir)*1.2;A=.3;if(abs(u)>.96){C=vec3(1.);A=.8;}}
+    else if(j==0.){q=simplex(2.,(k-.3)/.1,s.y).xyz*SZ;q.xz=rot(a0)*q.xz;A=.38;}
+    else if(j<4.5){float n=j+3.,u=s.z*n,side=floor(u),f=fract(u);
+      q=vec3(mix(vec2(cos(a0+side*TAU/n),sin(a0+side*TAU/n)),vec2(cos(a0+(side+1.)*TAU/n),sin(a0+(side+1.)*TAU/n)),f),0.).xzy*SZ;A=.9;}
+    else{float a=s.y*TAU;q=vec3(cos(a),0.,sin(a))*SZ;A=.45;}   // Abbott's priests are circles
+    P=vec3(c.x,0.,c.y)+q+gauss3(5u)*.004;
+  }else if(k<.86){
     float g=floor(s.y*13.)/12.*2.-1.,u=s.z*2.-1.;
     vec2 q=s.w<.5?vec2(g,u):vec2(u,g);
-    P=vec3(q.x*1.3,0.,q.y*1.3);C=vec3(.35,.45,.7);A=.18;
-  }else if(k<.6){
-    float j=floor(s.y*6.);
-    float n=j<5.?j+3.:40.;          // triangle, square, pentagon, hexagon, heptagon, and a circle (Abbott's priests)
-    vec2 c=vec2(sin(t*.11+j*1.9),cos(t*.09+j*2.6))*.95;
-    float a0=t*.2+j,u=s.z*n,side=floor(u),f=fract(u);
-    vec2 p0=vec2(cos(a0+side*TAU/n),sin(a0+side*TAU/n)),p1=vec2(cos(a0+(side+1.)*TAU/n),sin(a0+(side+1.)*TAU/n));
-    vec2 q=c+mix(p0,p1,f)*.16;
-    P=vec3(q.x,0.,q.y)+gauss3(5u)*.004;C=pal(j*.17+.05)*1.2;A=.9;
-  }else if(k<.8){
-    vec3 d=sph(s.y,s.z);
-    P=d*R+vec3(0.,h,0.);C=vec3(.9,.8,1.);A=.07;
+    P=vec3(q.x*1.3,0.,q.y*1.3);C=vec3(.35,.45,.7);A=.37;
+  }else if(k<.93){
+    P=sph(s.y,s.z)*R+vec3(0.,h,0.);C=vec3(.9,.8,1.);A=.2;
   }else{
-    float cr=sqrt(max(R*R-h*h,0.));
-    float a=s.y*TAU;
-    P=vec3(cr*cos(a),0.,cr*sin(a))+gauss3(5u)*.005;C=vec3(1.,.8,.35);A=cr>0.?1.3:0.;
+    float cr=sqrt(max(R*R-h*h,0.)),a=s.y*TAU;
+    P=vec3(cr*cos(a),0.,cr*sin(a))+gauss3(5u)*.005;C=vec3(1.,.8,.35);A=cr>0.?3.7:0.;
   }
 }
 
-// ---- 3: space: three axes, a cube, and a 4D ball passing through (seen as a sphere that grows and shrinks)
+// ---- 3: space: Flatland's shapes rise out of their plane; a 4D ball passing through is a sphere that grows and shrinks
 void space3(){
   float k=s.x;
-  float per=10.,w=1.-2.*fract(t/per),R=.75;
-  if(k<.3){
-    float e=floor(s.y*12.),ax=mod(e,3.),idx=floor(e/3.);
-    vec3 v=vec3(mod(idx,2.)*2.-1.,mod(floor(idx/2.),2.)*2.-1.,0.);
-    vec3 p=ax<1.?vec3(s.z*2.-1.,v.x,v.y):ax<2.?vec3(v.x,s.z*2.-1.,v.y):vec3(v.x,v.y,s.z*2.-1.);
-    P=p*.55+gauss3(3u)*.004;C=vec3(.6,.7,1.);A=.5;
-  }else if(k<.45){
+  if(k<.65){
+    float j=flatJ(k),a0=t*.2+j,lift;vec2 c=flatC(j);vec3 q;
+    C=pal(j*.17+.05)*1.2;
+    if(j==1.){float u=s.y*2.-1.;q=ncube(3.,k/.3,u).xyz*SZ*.7071;lift=SZ*.7071;q.xz=rot(a0-.7854)*q.xz;C=dirCol(cDir);A=.4;if(abs(u)>.96){C=vec3(1.);A=1.2;}}
+    else if(j==0.){q=simplex(3.,(k-.3)/.1,s.y).xyz*SZ/.9428;lift=SZ/.9428/3.;q.xz=rot(a0)*q.xz;A=.7;}
+    else if(j<4.5){
+      // a prism: the polygon dragged up by one side's length
+      float n=j+3.,hgt=2.*SZ*sin(PI/n),r=rnd(31u),u=s.z*n,side=floor(u),f=fract(u);
+      vec2 e0=vec2(cos(a0+side*TAU/n),sin(a0+side*TAU/n)),e1=vec2(cos(a0+(side+1.)*TAU/n),sin(a0+(side+1.)*TAU/n));
+      vec2 xz=r<.3?e0:mix(e0,e1,f);
+      float y=r<.3?(s.y-.5)*hgt:(r<.65?-.5:.5)*hgt;
+      q=vec3(xz.x*SZ,y,xz.y*SZ);lift=hgt*.5;A=1.6;
+    }
+    else{float a=s.y*TAU,ph=asin(s.z*2.-1.);q=vec3(cos(a)*cos(ph),sin(ph),sin(a)*cos(ph))*SZ;lift=SZ;A=.3;}
+    P=vec3(c.x,lift,c.y)+q+gauss3(5u)*.004;
+  }else if(k<.8){
+    float g=floor(s.y*13.)/12.*2.-1.,u=s.z*2.-1.;
+    vec2 q=s.w<.5?vec2(g,u):vec2(u,g);
+    P=vec3(q.x*1.3,0.,q.y*1.3);C=vec3(.35,.45,.7);A=.12;     // where they came from
+  }else if(k<.88){
     float ax=floor(s.y*3.),u=s.z*1.25;
     P=ax<1.?vec3(u,0,0):ax<2.?vec3(0,u,0):vec3(0,0,u);P+=gauss3(3u)*.004;
-    C=ax<1.?vec3(1.,.35,.35):ax<2.?vec3(.35,1.,.45):vec3(.4,.55,1.);A=.9;
-  }else if(k<.9){
-    float cr=sqrt(max(R*R-w*w,0.));
-    P=sph(s.y,s.z)*cr;C=vec3(1.,.78,.35);A=cr>0.?.45:0.;
-  }else{P=(vec3(s.y,s.z,s.w)*2.-1.)*1.1;C=vec3(.5,.6,.9);A=.05;}
-  P.xz=rot(t*.12)*P.xz;
+    C=dirCol(ax<1.?0.:ax<2.?2.:1.);A=.8;
+  }else{
+    float w=1.-2.*fract(t/10.),cr=sqrt(max(.16-w*w*.16,0.));
+    P=sph(s.y,s.z)*cr+vec3(0.,.75,0.);C=vec3(1.,.78,.35);A=cr>0.?.4:0.;
+  }
 }
 
-// ---- 4: the tesseract's shadow, turning in four dimensions ---------------------------------------------
+// ---- 4: one step further: the cube dragged along a fourth direction, the 5-cell, and a 4D ball in slices
 void tess4(){
-  float e=floor(s.x*32.),d=mod(e,4.),o=floor(e/4.);
-  // insert a 0 bit at position d into the 3-bit number o: one vertex at the edge's low end
-  vec4 v;float b=0.;
-  for(int i=0;i<4;i++){
-    float fi=float(i),bit;
-    if(fi==d)bit=0.;else{bit=mod(floor(o/pow(2.,b)),2.);b+=1.;}
-    v[i]=bit*2.-1.;
+  float k=s.x;
+  if(k>=.3&&k<.4){
+    // the 5-cell: the tetrahedron plus a fifth corner joined to the other four
+    float u=s.y;vec4 q=simplex(4.,(k-.3)/.1,u);
+    q.xw=rot(t*.31)*q.xw;q.zw=rot(t*.19)*q.zw;q.xz=rot(t*.1)*q.xz;
+    float f=2.2/(3.-q.w);
+    P=q.xyz*f*.36+vec3(1.5,.45,0.)+gauss3(3u)*.004;
+    C=pal(.05)*1.2;A=1.1*f;
+    if(u<.03||u>.97){C=vec3(1.);A=2.;}
+  }else if(k>=.55&&k<.65){
+    // a 4D ball can only be shown in slices: a row of spheres that grow and shrink, as the Sphere's circles did in Flatland
+    float j=floor(s.w*7.),w=(j-3.)/3.5,r=sqrt(max(1.-w*w,0.))*.13;
+    float now=fract(t/14.)*7.-.5,hl=exp(-pow(j-now,2.)*2.);
+    float a=s.y*TAU,ph=asin(s.z*2.-1.);
+    P=vec3(cos(a)*cos(ph),sin(ph),sin(a)*cos(ph))*r+vec3(-1.55,(3.-j)*.24-.05,0.);
+    C=mix(vec3(1.,.78,.35),vec3(1.,.95,.8),hl)*1.2;A=.7+1.5*hl;
+  }else{
+    // the tesseract: every few seconds it falls back to the cube and is dragged out along w again
+    float tri=abs(fract(t/24.)*2.-1.),sw=smoothstep(.12,.55,tri);
+    float u=s.y*2.-1.,ff=k<.3?k/.3:rnd(43u);
+    vec4 p=ncube(4.,ff,u);
+    p.w*=sw;p*=.55;
+    p.xw=rot(1.2*sin(t*.2)*sw)*p.xw;
+    p.yw=rot(.8*sin(t*.13+1.)*sw)*p.yw;
+    p.xz=rot(t*.1)*p.xz;
+    float f=1.6/(2.4-p.w);
+    P=p.xyz*f+vec3(0.,.15,0.)+gauss3(3u)*.005;
+    C=mix(dirCol(cDir),vec3(1.),.15);
+    A=.75*f*(cDir>2.5?mix(.15,1.,sw):1.);
+    if(abs(u)>.97){C=vec3(1.);A=1.4;}
   }
-  float u=s.y*2.-1.;
-  vec4 p=v;p[int(d)]=u;
-  p*=.55;
-  p.xw=rot(t*.35)*p.xw;
-  p.yw=rot(t*.21)*p.yw;
-  p.xz=rot(t*.1)*p.xz;
-  float f=1.6/(2.4-p.w);
-  P=p.xyz*f+gauss3(3u)*.005;
-  C=d<1.?vec3(1.,.4,.4):d<2.?vec3(.4,1.,.5):d<3.?vec3(.45,.6,1.):vec3(1.,.8,.3);
-  C=mix(C,vec3(1.),.15);
-  A=.6*f;
-  if(abs(u)>.97){C=vec3(1.);A=1.4;}
 }
 
 // ---- 5: spacetime with one direction of space dropped: time runs up, every thing is a worldline -------

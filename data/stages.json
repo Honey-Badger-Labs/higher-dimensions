@@ -54,7 +54,7 @@
         {"h": "Flatland's lesson", "t": "The Square only understands the Sphere when it lifts him out of the plane. Then he asks: why stop at three? The Sphere has no answer."},
         {"h": "Hold on to this", "t": "A Flatlander sees a 3D sphere only as a changing 2D circle. Keep that in mind when we meet a 4D ball and four-dimensional spacetime."}
       ],
-      "drawn": "the Sphere is drawn faintly so you can see what the Flatlanders cannot; its slice in their world is the bright circle.",
+      "drawn": "the Sphere is drawn faintly so you can see what the Flatlanders cannot; its slice in their world is the bright circle. The square's edges are coloured by direction, and keep those colours as it climbs.",
       "sources": ["abbott-flatland"],
       "camera": {"dist": 3.4, "yaw": 0.3, "pitch": 0.6, "spin": 0.02},
       "voice": {"root": 65.4, "chord": [1, 1.5, 2, 2.5], "wave": "sine", "bright": 800, "detune": 5, "noise": 0.03, "pulse": 0.1, "bell": 0.08, "gain": 0.7},
@@ -67,13 +67,13 @@
       "title": "Space: depth",
       "label": "observed",
       "dims": {"space": 3, "time": 0, "label": "3", "words": "length, width and depth"},
-      "note": "Lift the plane and you have depth: the three directions of the space we move through. Any spot in a room needs exactly three numbers. And just as the Sphere showed itself to Flatland, a four-dimensional ball passing through our space would look like a sphere that appears from a point, swells, shrinks and vanishes.",
+      "note": "Lift the plane and you have depth: the three directions of the space we move through. Flatland's shapes rise with it: the square is dragged up into a cube, the triangle gains a peak and becomes a tetrahedron, the circle swells into a sphere, the other polygons become prisms. And just as the Sphere showed itself to Flatland, a four-dimensional ball passing through our space would look like a sphere that appears from a point, swells, shrinks and vanishes.",
       "details": [
         {"h": "In plain terms", "t": "Three numbers, three axes at right angles: left–right, back–forward, down–up. There is no room for a fourth at right angles to all three, not in any space we can see."},
         {"h": "Flatland's lesson", "t": "The growing and shrinking golden sphere is what a 4D ball would look like to us: one 3D slice at a time, like the Sphere's circle in Flatland."},
         {"h": "What physics says", "t": "Space as we measure it has three dimensions. Whether there are more, too small to notice, comes later."}
       ],
-      "drawn": "the 4D ball's passage is a thought experiment, not something seen.",
+      "drawn": "each shape rises from where it stood in Flatland, and the new direction (up) is green; the 4D ball's passage is a thought experiment, not something seen.",
       "sources": ["abbott-flatland", "euclid"],
       "camera": {"dist": 3.4, "yaw": 0.6, "pitch": 0.35, "spin": 0.02},
       "voice": {"root": 73.4, "chord": [1, 1.5, 2, 3], "wave": "triangle", "bright": 900, "detune": 5, "noise": 0.04, "pulse": 0.12, "bell": 0.1, "gain": 0.65},
@@ -86,14 +86,14 @@
       "title": "A fourth direction: the tesseract",
       "label": "math",
       "dims": {"space": 4, "time": 0, "label": "4", "words": "a fourth direction of space, in mathematics"},
-      "note": "Push a cube along a fourth direction, at right angles to all three, and it sweeps out a tesseract: 16 corners, 32 edges, 8 cubes. We can't see it, but we can see its shadow, as a drawing on paper is the shadow of a cube. As it turns in four dimensions, the inner cube seems to swallow the outer one, though in 4D every edge stays the same length.",
+      "note": "Do it once more. Drag the cube along a fourth direction, at right angles to all three, and it sweeps out a tesseract: 16 corners, 32 edges, 8 cubes. The triangle's family goes on too: add a fifth corner joined to the other four and the tetrahedron becomes a 5-cell. We can't see either, only their shadows, as a drawing on paper is the shadow of a cube.",
       "details": [
-        {"h": "In plain terms", "t": "Mathematics handles any number of directions easily: a fourth is just a fourth number. What we lack is the eyes to picture it."},
-        {"h": "Flatland's lesson", "t": "A Flatlander shown a drawing of a cube sees squares that warp as it turns. We are in the same spot with the tesseract's shadow."},
+        {"h": "The pattern", "t": "Point, line, square, cube, tesseract: each is the last dragged along a new direction, so the corners double: 1, 2, 4, 8, 16. Point, line, triangle, tetrahedron, 5-cell: each adds a corner joined to all the others. Mathematics can keep going; only our eyes stop at three."},
+        {"h": "Flatland's lesson", "t": "Flatland met the Sphere one circle at a time. We can meet a 4D ball the same way: the golden column is its slices laid side by side, small, large, small, with the one lit that would be passing through our space now."},
         {"h": "What physics says", "t": "No fourth direction of space has been seen at any scale we can reach. In physics, the fourth dimension is time. That's next."}
       ],
-      "drawn": "a perspective projection from 4D; edge colours show which of the four directions each edge runs along.",
-      "sources": ["mathworld-tesseract"],
+      "drawn": "perspective projections from 4D; edge colours show which of the four directions each edge runs along (gold is the new one). Now and then the tesseract folds back to a cube and is dragged out again. The column of slices is drawn small and side by side for comparison.",
+      "sources": ["mathworld-tesseract", "mathworld-pentatope", "abbott-flatland"],
       "camera": {"dist": 3.3, "yaw": 0.3, "pitch": 0.3, "spin": 0},
       "voice": {"root": 82.4, "chord": [1, 1.5, 2, 2.25, 3], "wave": "triangle", "bright": 1100, "detune": 8, "noise": 0.04, "pulse": 0.18, "bell": 0.14, "gain": 0.6},
       "transition": {"type": "morph", "secs": 8}

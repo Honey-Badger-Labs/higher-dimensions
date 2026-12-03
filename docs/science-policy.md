@@ -31,7 +31,7 @@ The brief this project grew from contained ideas that are popular but not physic
 
 - One direction of space is dropped in the spacetime scenes so time can be drawn upward. Worldlines and the light cone are illustrative.
 - The curvature well is an embedding picture on one slice of space; "down" is not a real direction, and gravitational-wave heights are hugely exaggerated.
-- The tesseract is a perspective projection from 4D.
+- The tesseract and the 5-cell are perspective projections from 4D. The 4D ball is shown as a column of its 3D slices, side by side, not as it would look.
 - The Calabi–Yau is a 2D slice of a six-dimensional space (the Fermat quintic), projected into 3D by Hanson's method. Its slow turn rotates hidden directions into view.
 - The branes, strings and loops in the M-theory stage are illustrative; ten dimensions of space are drawn in three.
 - The tube in the curled-dimension stage is hugely wider than any real extra dimension could be.
