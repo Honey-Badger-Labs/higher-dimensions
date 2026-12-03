@@ -35,6 +35,7 @@ canvas:active{cursor:grabbing}
   background:radial-gradient(ellipse 520px 170px at 0 0,rgba(3,4,10,.8) 0%,rgba(3,4,10,.6) 40%,rgba(3,4,10,.25) 72%,rgba(3,4,10,0) 100%)}
 /* the scale readout: how tall the frame is right now, and how fast it is shrinking */
 .readout{position:fixed;top:36px;left:16px;display:flex;flex-direction:column;gap:2px;pointer-events:none;z-index:2}
+.readout .chip{display:inline-block;margin:5px 0 2px;background:rgba(3,4,10,.6)}
 #size{font-size:15px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 #pow{font-size:11px;opacity:.85;font-variant-numeric:tabular-nums}
 #rate{color:#a9a9bd;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-variant-numeric:tabular-nums}
@@ -109,7 +110,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 <body>
 <canvas id="c" aria-label="A particle field that builds up dimensions from a single point to the eleven of M-theory"></canvas>
 <div class="mark shade"><span><b>Higher Dimensions</b></span><span id="ver">1.0</span></div>
-<div class="readout shade" aria-live="off"><span id="size"></span><span id="pow"></span><span id="rate"></span></div>
+<div class="readout shade" aria-live="off"><span id="size"></span><span id="pow"></span><span><span class="chip" id="kind"></span></span><span id="rate"></span></div>
 <div class="ladder shade" id="ladder" aria-hidden="true"></div>
 
 <div class="hud">
@@ -710,6 +711,8 @@ function frame(now){
   var cur=ST[k>.5?i+1:i];
   el("size").textContent="Dimensions: "+cur.dims.label;
   el("pow").textContent=cur.dims.words;
+  // the kind of claim stays on screen, moving or not, so speculation never reads as fact
+  var kd=el("kind");if(kd.dataset.l!==cur.label){kd.dataset.l=cur.label;kd.className="chip "+cur.label;kd.textContent=LABEL[cur.label]||cur.label;}
   el("rate").textContent=k===0?(ST[i].rest||""):"";
   ladder(cur);
   if(window.SND)SND.update(T,k>0&&a.transition.type==="zoom");
