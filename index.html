@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Higher Dimensions</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%2304030a%27/%3E%3Crect x=%279%27 y=%279%27 width=%2714%27 height=%2714%27 fill=%27none%27 stroke=%27%23ffc46b%27 stroke-width=%271.4%27/%3E%3Crect x=%274%27 y=%274%27 width=%2724%27 height=%2724%27 fill=%27none%27 stroke=%27%23b48cff%27 stroke-width=%271.4%27/%3E%3Cpath d=%27M4 4l5 5M28 4l-5 5M4 28l5-5M28 28l-5-5%27 stroke=%27%23b48cff%27 stroke-width=%271.4%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Full-bleed particle canvas, a dimension ladder on the right, one instrument strip at the bottom. Dark by choice. */
+  color-scheme: dark;
+  --void:#03040a;
+  --ink:#ece8df;
+  --dim:#9693a6;
+  --line:rgba(236,232,223,.16);
+  --accent:#ffc46b;
+  --observed:#7fd6ff;
+  --math:#9be38a;
+  --spec:#f2a55c;
+  --art:#e07bd0;
+  --display:"Cormorant Garamond","Iowan Old Style",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--ink);font-family:var(--mono);font-size:12px;line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.shade{text-shadow:0 0 2px rgba(3,4,10,.95),0 0 8px rgba(3,4,10,.85),0 1px 20px rgba(3,4,10,.7)}
+.mark{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;letter-spacing:.18em;text-transform:uppercase;font-size:10px;color:var(--dim);pointer-events:none;z-index:2}
+.mark b{color:var(--ink);font-weight:500}
+.mark::before{content:"";position:fixed;left:0;top:0;width:100%;height:170px;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 520px 170px at 0 0,rgba(3,4,10,.8) 0%,rgba(3,4,10,.6) 40%,rgba(3,4,10,.25) 72%,rgba(3,4,10,0) 100%)}
+/* the scale readout: how tall the frame is right now, and how fast it is shrinking */
+.readout{position:fixed;top:36px;left:16px;display:flex;flex-direction:column;gap:2px;pointer-events:none;z-index:2}
+.readout .chip{display:inline-block;margin:5px 0 2px;background:rgba(3,4,10,.6)}
+#size{font-size:15px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#pow{font-size:11px;opacity:.85;font-variant-numeric:tabular-nums}
+#rate{color:#a9a9bd;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+/* the ladder: how many dimensions each picture of the world uses */
+.ladder{position:fixed;right:16px;top:70px;width:220px;display:flex;flex-direction:column-reverse;gap:3px;pointer-events:none;z-index:2;font-size:10px;letter-spacing:.04em}
+.ladder div{display:flex;justify-content:flex-end;align-items:center;gap:8px;color:#5f5c70;transition:color .8s}
+.ladder b{display:inline-block;width:24px;height:16px;line-height:16px;text-align:center;border:1px solid rgba(236,232,223,.12);border-radius:2px;font-weight:500;transition:all .8s}
+.ladder div.on{color:var(--dim)}
+.ladder div.on b{border-color:var(--accent);color:var(--accent);box-shadow:0 0 10px rgba(255,196,107,.35)}
+.ladder div.top{color:var(--ink)}
+.ladder div.time{margin-bottom:8px}
+.ladder div.time.on b{border-color:var(--observed);color:var(--observed);box-shadow:0 0 10px rgba(127,214,255,.35)}
+.hud{position:fixed;left:0;right:0;bottom:0;padding:80px 16px 16px;z-index:3;
+  background:linear-gradient(to top,rgba(3,4,10,.96) 0%,rgba(3,4,10,.92) 30%,rgba(3,4,10,.78) 55%,rgba(3,4,10,.4) 80%,rgba(3,4,10,0) 100%)}
+.read{text-shadow:0 0 2px rgba(3,4,10,.95),0 0 10px rgba(3,4,10,.9)}
+/* big screens: the text grows with them, so it stays readable at 1080p and above */
+@media (min-width:1600px) and (min-height:900px){.hud,.readout,.mark,.ladder{zoom:1.3}}
+.inner{width:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.read{display:flex;flex-direction:column;gap:6px;transition:opacity .9s ease,filter .9s ease,transform 1.1s cubic-bezier(.16,1,.3,1)}
+.read.out{opacity:0;filter:blur(8px);transform:translateY(.5em)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+h1{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(26px,5vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+.chip{border:1px solid currentColor;border-radius:2px;padding:2px 7px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.chip.observed{color:var(--observed)}
+.chip.math{color:var(--math)}
+.chip.spec{color:var(--spec)}
+.chip.art{color:var(--art)}
+.meta{color:var(--dim)}
+.meta span{color:var(--ink)}
+.note{margin:0;max-width:74ch;color:#c9c5d3;font-size:12.5px}
+.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 22px;margin:2px 0 0}
+.details div{min-width:0}
+.details h2{margin:0 0 2px;font:500 9.5px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.details p{margin:0;color:var(--dim);font-size:11px}
+.drawn{margin:0;color:#7d7a8e;font-size:10.5px;font-style:italic}
+.src{margin:0;font-size:10px;letter-spacing:.03em;color:#7d7a8e}
+.src a{color:#7d7a8e;text-decoration:underline;text-underline-offset:2px}
+.src a:hover{color:var(--accent)}
+.ctl{display:flex;align-items:center;gap:12px}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:2px;padding:9px 12px;min-width:68px;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;font-size:10px}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.track{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line)}
+input[type=range]::-moz-range-track{height:1px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);margin-top:-9px;box-shadow:0 0 18px rgba(255,196,107,.7)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--accent);box-shadow:0 0 18px rgba(255,196,107,.7)}
+.ticks{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.ticks i{font-style:normal;cursor:pointer;pointer-events:auto}
+.ticks i:hover{color:var(--accent)}
+.fail{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:9}
+#info{display:none}
+@media (max-width:1100px){.ladder{display:none}}
+@media (max-width:900px){.details{grid-template-columns:1fr}.ticks i:nth-child(even){display:none}}
+/* phones: the picture first. Heading, label and scale only; Info opens the rest */
+@media (max-width:600px){
+  #q{display:none}
+  #info{display:inline-block}
+  .read:not(.open) .note,.read:not(.open) .details,.read:not(.open) .drawn,.read:not(.open) .src{display:none}
+  .read.open{max-height:52vh;overflow:auto}
+  h1{font-size:24px}
+  button{min-width:54px;padding:9px 8px}
+  .ctl{gap:8px}
+  .hud{padding-top:30px}
+  .ticks i:not(:first-child):not(:last-child){display:none}
+}
+@media (prefers-reduced-motion:reduce){.read{transition:opacity .3s!important;filter:none!important;transform:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A particle field that builds up dimensions from a single point to the eleven of M-theory"></canvas>
+<div class="mark shade"><span><b>Higher Dimensions</b></span><span id="ver">1.0</span></div>
+<div class="readout shade" aria-live="off"><span id="size"></span><span id="pow"></span><span><span class="chip" id="kind"></span></span><span id="rate"></span></div>
+<div class="ladder shade" id="ladder" aria-hidden="true"></div>
+
+<div class="hud">
+  <div class="inner">
+    <div class="read" id="read">
+      <div class="row"><h1 id="title">Higher Dimensions</h1><span class="chip math" id="chip">Mathematics</span></div>
+      <div class="meta row"><span id="scale"></span></div>
+      <p class="note" id="note">Loading the Atlas.</p>
+      <div class="details" id="details"></div>
+      <p class="drawn" id="drawn"></p>
+      <p class="src" id="src"></p>
+    </div>
+    <div class="ctl">
+      <button id="play" type="button">Play</button>
+      <div class="track">
+        <input id="t" type="range" min="0" max="12" step="0.001" value="0" aria-label="Position in the journey">
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <button id="snd" type="button" aria-pressed="false" title="Sound (M)">Sound</button>
+      <button id="info" type="button" aria-pressed="false" title="Show or hide the stage notes">Info</button>
+      <button id="q" type="button" title="Particle count">120k</button>
+    </div>
+  </div>
+</div>
+<div class="fail" id="fail">This prototype needs WebGL2. Open it in a current version of Chrome, Safari, Edge or Firefox.</div>
+
+<script src="audio.js"></script>
+<script>
+(function(){
+"use strict";
+
+// Every stage is one shape function in the vertex shader. The page draws at most two shapes per particle:
+// a morph blends shape A into shape B; a zoom draws scene A (flying past) and scene B (growing from the
+// point we aim at) as two passes, so each pass still evaluates one or two shapes.
+var SHAPE_COUNT=12;
+
+var VS=`#version 300 es
+precision highp float;
+layout(location=0) in vec4 aSeed;
+uniform int uSA,uSB;
+uniform float uMix,uTime,uPx,uAlpha,uScale,uN;
+uniform vec3 uAim,uShift;
+uniform mat4 uView,uProj;
+out vec3 vCol;
+out float vA;
+const float PI=3.14159265,TAU=6.2831853;
+vec4 s; vec3 P,C; float A,Z,t;
+uint VID;
+uint ih(uint x){x^=x>>16u;x*=0x7feb352du;x^=x>>15u;x*=0x846ca68bu;x^=x>>16u;return x;}
+float rnd(uint k){return float(ih(VID^ih(k*0x9e3779b9u+0x85ebca6bu))>>8u)/16777216.;}
+float hf(float n,float k){return float(ih(uint(int(n))*0x27d4eb2du^ih(uint(int(k))+0x165667b1u))>>8u)/16777216.;}
+mat2 rot(float a){float c=cos(a),q=sin(a);return mat2(c,-q,q,c);}
+float ease(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
+vec3 pal(float x){return .5+.5*cos(TAU*(x+vec3(0.,.33,.67)));}
+vec3 sph(float u,float v){float z=2.*u-1.,r=sqrt(max(1.-z*z,0.)),f=TAU*v;return vec3(r*cos(f),r*sin(f),z);}
+vec3 fib(float i,float n){float z=1.-2.*(i+.5)/n,r=sqrt(max(1.-z*z,0.)),f=i*2.39996323;return vec3(r*cos(f),r*sin(f),z);}
+vec3 gauss3(uint k){
+  float r1=sqrt(-2.*log(max(rnd(k),1e-7))),r2=sqrt(-2.*log(max(rnd(k+2u),1e-7)));
+  float a=TAU*rnd(k+1u),b=TAU*rnd(k+3u);
+  return vec3(r1*cos(a),r1*sin(a),r2*cos(b));
+}
+vec3 rotAxis(vec3 p,vec3 ax,float a){return p*cos(a)+cross(ax,p)*sin(a)+ax*dot(ax,p)*(1.-cos(a));}
+// sum of k exponentials: a gamma(k) variate, used to sample the hydrogen orbitals' radial densities exactly
+float gam(int k,uint off){float p=0.;for(int i=0;i<7;i++){if(i<k)p-=log(max(rnd(off+uint(i)),1e-7));}return p;}
+
+// the 'now' slice of the block universe: it sweeps up through time and lights whatever it cuts
+float nowY(float per){return -1.2+2.4*fract(t/per);}
+float lit(float y,float now){return 1.+7.*exp(-pow((y-now)/.035,2.));}
+
+// ---- 0: a point: no length, no width, no depth -----------------------------------------------------
+void point0(){
+  float br=.5+.5*sin(t*1.3);
+  if(s.x<.85){P=gauss3(3u)*.006;C=vec3(1.,.95,.85);A=.035;}
+  else{P=gauss3(3u)*(.04+.02*br);C=vec3(.6,.8,1.);A=.02;}
+}
+
+// ---- 1: a line, and the people of Lineland, who can only ever meet their neighbours' ends -----------
+void line1(){
+  float x=(s.y*2.-1.)*1.7;
+  P=vec3(x,0.,0.)+gauss3(3u)*.004;C=vec3(.7,.8,1.);A=.25*smoothstep(1.7,1.4,abs(x));
+  if(s.x<.45){
+    float j=floor(s.z*7.);
+    // seven beings, in a fixed order: none can ever pass another
+    float c=-1.2+j*.4+.12*sin(t*.5+j*1.7);
+    float L=.07+.04*hf(j,2.);
+    P=vec3(c+(s.w*2.-1.)*L,0.,0.)+gauss3(5u)*.006;
+    C=pal(j/7.+.1)*1.3;A=1.;
+    if(abs(s.w*2.-1.)>.9){C=vec3(1.);A=2.;}   // their ends: all they can see of one another
+  }
+}
+
+// ---- Flatland's shapes, carried up through the dimensions -------------------------------------------
+// Square, cube and tesseract are one recipe: drag the last shape along a new direction at right angles.
+// Directions in the order we meet them: x and z (Flatland's plane), then y (up out of it), then w.
+// Each direction keeps its colour all the way up.
+vec3 dirCol(float d){return d<.5?vec3(1.,.4,.4):d<1.5?vec3(.45,.6,1.):d<2.5?vec3(.4,1.,.5):vec3(1.,.8,.3);}
+float cDir;
+vec4 ncube(float n,float f,float u){
+  float per=exp2(n-1.),e=min(floor(f*n*per),n*per-1.),d=mod(e,n),o=floor(e/n),b=0.;
+  vec4 v=vec4(0.);
+  for(int i=0;i<4;i++){float fi=float(i);if(fi>=n)break;
+    if(fi==d)v[i]=u;else{v[i]=mod(floor(o/exp2(b)),2.)*2.-1.;b+=1.;}}
+  cDir=d;
+  return vec4(v.x,v.z,v.y,v.w);
+}
+// triangle, tetrahedron, 5-cell: each adds one corner joined to all the others (circumradius 1)
+vec4 simV(int i,float n){
+  float a=float(i)*TAU/3.;
+  if(n<2.5)return vec4(cos(a),0.,sin(a),0.);
+  vec3 b=i<3?vec3(cos(a)*.9428,-1./3.,sin(a)*.9428):vec3(0.,1.,0.);
+  if(n<3.5)return vec4(b,0.);
+  if(i==4)return vec4(0.,0.,0.,1.);
+  return vec4(b*.9682,-.25);   // sqrt(15)/4: the tetrahedron, moved back along the fourth direction
+}
+const ivec2 SE[10]=ivec2[10](ivec2(0,1),ivec2(1,2),ivec2(2,0),ivec2(0,3),ivec2(1,3),ivec2(2,3),ivec2(0,4),ivec2(1,4),ivec2(2,4),ivec2(3,4));
+vec4 simplex(float n,float f,float u){
+  float cnt=n<2.5?3.:n<3.5?6.:10.;
+  ivec2 e=SE[int(min(floor(f*cnt),cnt-1.))];
+  return mix(simV(e.x,n),simV(e.y,n),u);
+}
+// particle bands shared by Flatland, space and the fourth dimension, so each shape carries over:
+// [0,.3) square family, [.3,.4) triangle family, [.4,.55) pentagon to heptagon, [.55,.65) circle, rest scenery
+float flatJ(float k){return k<.3?1.:k<.4?0.:k<.55?2.+min(floor((k-.4)/.05),2.):5.;}
+vec2 flatC(float j){return vec2(sin(t*.11+j*1.9),cos(t*.09+j*2.6))*.95;}
+const float SZ=.2;
+
+// ---- 2: Flatland: polygons on a plane, and a Sphere passing through ----------------------------------
+void plane2(){
+  float k=s.x,per=12.,h=1.1-2.2*fract(t/per),R=.6;
+  if(k<.65){
+    float j=flatJ(k),a0=t*.2+j;vec2 c=flatC(j);vec3 q;
+    C=pal(j*.17+.05)*1.2;
+    if(j==1.){float u=s.y*2.-1.;q=ncube(2.,k/.3,u).xyz*SZ*.7071;q.xz=rot(a0-.7854)*q.xz;C=dirCol(cDir)*1.2;A=.3;if(abs(u)>.96){C=vec3(1.);A=.8;}}
+    else if(j==0.){q=simplex(2.,(k-.3)/.1,s.y).xyz*SZ;q.xz=rot(a0)*q.xz;A=.38;}
+    else if(j<4.5){float n=j+3.,u=s.z*n,side=floor(u),f=fract(u);
+      q=vec3(mix(vec2(cos(a0+side*TAU/n),sin(a0+side*TAU/n)),vec2(cos(a0+(side+1.)*TAU/n),sin(a0+(side+1.)*TAU/n)),f),0.).xzy*SZ;A=.9;}
+    else{float a=s.y*TAU;q=vec3(cos(a),0.,sin(a))*SZ;A=.45;}   // Abbott's priests are circles
+    P=vec3(c.x,0.,c.y)+q+gauss3(5u)*.004;
+  }else if(k<.86){
+    float g=floor(s.y*13.)/12.*2.-1.,u=s.z*2.-1.;
+    vec2 q=s.w<.5?vec2(g,u):vec2(u,g);
+    P=vec3(q.x*1.3,0.,q.y*1.3);C=vec3(.35,.45,.7);A=.37;
+  }else if(k<.93){
+    P=sph(s.y,s.z)*R+vec3(0.,h,0.);C=vec3(.9,.8,1.);A=.2;
+  }else{
+    float cr=sqrt(max(R*R-h*h,0.)),a=s.y*TAU;
+    P=vec3(cr*cos(a),0.,cr*sin(a))+gauss3(5u)*.005;C=vec3(1.,.8,.35);A=cr>0.?3.7:0.;
+  }
+}
+
+// ---- 3: space: Flatland's shapes rise out of their plane; a 4D ball passing through is a sphere that grows and shrinks
+void space3(){
+  float k=s.x;
+  if(k<.65){
+    float j=flatJ(k),a0=t*.2+j,lift;vec2 c=flatC(j);vec3 q;
+    C=pal(j*.17+.05)*1.2;
+    if(j==1.){float u=s.y*2.-1.;q=ncube(3.,k/.3,u).xyz*SZ*.7071;lift=SZ*.7071;q.xz=rot(a0-.7854)*q.xz;C=dirCol(cDir);A=.4;if(abs(u)>.96){C=vec3(1.);A=1.2;}}
+    else if(j==0.){q=simplex(3.,(k-.3)/.1,s.y).xyz*SZ/.9428;lift=SZ/.9428/3.;q.xz=rot(a0)*q.xz;A=.7;}
+    else if(j<4.5){
+      // a prism: the polygon dragged up by one side's length
+      float n=j+3.,hgt=2.*SZ*sin(PI/n),r=rnd(31u),u=s.z*n,side=floor(u),f=fract(u);
+      vec2 e0=vec2(cos(a0+side*TAU/n),sin(a0+side*TAU/n)),e1=vec2(cos(a0+(side+1.)*TAU/n),sin(a0+(side+1.)*TAU/n));
+      vec2 xz=r<.3?e0:mix(e0,e1,f);
+      float y=r<.3?(s.y-.5)*hgt:(r<.65?-.5:.5)*hgt;
+      q=vec3(xz.x*SZ,y,xz.y*SZ);lift=hgt*.5;A=1.6;
+    }
+    else{float a=s.y*TAU,ph=asin(s.z*2.-1.);q=vec3(cos(a)*cos(ph),sin(ph),sin(a)*cos(ph))*SZ;lift=SZ;A=.3;}
+    P=vec3(c.x,lift,c.y)+q+gauss3(5u)*.004;
+  }else if(k<.8){
+    float g=floor(s.y*13.)/12.*2.-1.,u=s.z*2.-1.;
+    vec2 q=s.w<.5?vec2(g,u):vec2(u,g);
+    P=vec3(q.x*1.3,0.,q.y*1.3);C=vec3(.35,.45,.7);A=.12;     // where they came from
+  }else if(k<.88){
+    float ax=floor(s.y*3.),u=s.z*1.25;
+    P=ax<1.?vec3(u,0,0):ax<2.?vec3(0,u,0):vec3(0,0,u);P+=gauss3(3u)*.004;
+    C=dirCol(ax<1.?0.:ax<2.?2.:1.);A=.8;
+  }else{
+    float w=1.-2.*fract(t/10.),cr=sqrt(max(.16-w*w*.16,0.));
+    P=sph(s.y,s.z)*cr+vec3(0.,.75,0.);C=vec3(1.,.78,.35);A=cr>0.?.4:0.;
+  }
+}
+
+// ---- 4: one step further: the cube dragged along a fourth direction, the 5-cell, and a 4D ball in slices
+void tess4(){
+  float k=s.x;
+  if(k>=.3&&k<.4){
+    // the 5-cell: the tetrahedron plus a fifth corner joined to the other four
+    float u=s.y;vec4 q=simplex(4.,(k-.3)/.1,u);
+    q.xw=rot(t*.31)*q.xw;q.zw=rot(t*.19)*q.zw;q.xz=rot(t*.1)*q.xz;
+    float f=2.2/(3.-q.w);
+    P=q.xyz*f*.36+vec3(1.5,.45,0.)+gauss3(3u)*.004;
+    C=pal(.05)*1.2;A=1.1*f;
+    if(u<.03||u>.97){C=vec3(1.);A=2.;}
+  }else if(k>=.55&&k<.65){
+    // a 4D ball can only be shown in slices: a row of spheres that grow and shrink, as the Sphere's circles did in Flatland
+    float j=floor(s.w*7.),w=(j-3.)/3.5,r=sqrt(max(1.-w*w,0.))*.13;
+    float now=fract(t/14.)*7.-.5,hl=exp(-pow(j-now,2.)*2.);
+    float a=s.y*TAU,ph=asin(s.z*2.-1.);
+    P=vec3(cos(a)*cos(ph),sin(ph),sin(a)*cos(ph))*r+vec3(-1.55,(3.-j)*.24-.05,0.);
+    C=mix(vec3(1.,.78,.35),vec3(1.,.95,.8),hl)*1.2;A=.7+1.5*hl;
+  }else{
+    // the tesseract: every few seconds it falls back to the cube and is dragged out along w again
+    float tri=abs(fract(t/24.)*2.-1.),sw=smoothstep(.12,.55,tri);
+    float u=s.y*2.-1.,ff=k<.3?k/.3:rnd(43u);
+    vec4 p=ncube(4.,ff,u);
+    p.w*=sw;p*=.55;
+    p.xw=rot(1.2*sin(t*.2)*sw)*p.xw;
+    p.yw=rot(.8*sin(t*.13+1.)*sw)*p.yw;
+    p.xz=rot(t*.1)*p.xz;
+    float f=1.6/(2.4-p.w);
+    P=p.xyz*f+vec3(0.,.15,0.)+gauss3(3u)*.005;
+    C=mix(dirCol(cDir),vec3(1.),.15);
+    A=.75*f*(cDir>2.5?mix(.15,1.,sw):1.);
+    if(abs(u)>.97){C=vec3(1.);A=1.4;}
+  }
+}
+
+// ---- 5: spacetime with one direction of space dropped: time runs up, every thing is a worldline -------
+vec3 youLine(float y){return vec3(-.75+.25*sin(y*1.7+.5),y,.25*cos(y*1.1));}
+void spacetime5(){
+  float k=s.x,now=nowY(18.);
+  float y=(s.y*2.-1.)*1.2;
+  if(k<.13){
+    vec2 q=gauss3(3u).xy*.07;P=vec3(q.x,y,q.y);C=vec3(1.,.8,.4);A=.6;            // a star: standing still
+  }else if(k<.27){
+    float a=y*TAU*1.2;P=vec3(.55*cos(a),y,.55*sin(a))+gauss3(3u)*.02;C=vec3(.35,.8,1.);A=.7;  // a planet orbiting it: a helix
+  }else if(k<.45){
+    // you: a worldline from birth to death (a 'spacetime worm')
+    float yy=-.95+1.9*s.y;
+    vec3 c=youLine(yy);
+    float r=.03+.07*smoothstep(-.95,-.4,yy);
+    vec3 g=gauss3(3u);P=c+vec3(g.x,0.,g.y)*r;C=vec3(1.,.4,.75);A=.8;y=yy;
+  }else if(k<.57){
+    // the light cone of one moment in your life: nothing outside it can be touched by that moment
+    float y0=.15,r=s.y*.75,sg=s.z<.5?1.:-1.;
+    vec3 c=youLine(y0);float a=s.w*TAU;
+    P=c+vec3(r*cos(a),sg*r,r*sin(a));C=vec3(.9,.9,1.);A=.12*(1.-s.y);y=P.y;
+  }else if(k<.7){
+    float a=s.z*TAU,j=floor(s.w*4.);
+    P=vec3(-1.+2.*hf(j,1.)+.3*sin(y*(1.+j)+j),y,-1.+2.*hf(j,2.)+.3*cos(y*1.3+j));C=pal(j*.2+.4);A=.3;   // other things, drifting
+  }else if(k<.82){
+    P=vec3((s.y*2.-1.)*1.3,now,(s.z*2.-1.)*1.3);C=vec3(.6,.7,1.);A=.12;y=now;          // the moving 'now'
+  }else{P=(vec3(s.y,s.z,s.w)*2.-1.)*vec3(1.3,1.2,1.3);C=vec3(.4,.4,.7);A=.04;y=P.y;}
+  A*=lit(y,now);
+  P.y*=.95;
+}
+
+// ---- 6: curved spacetime: two black holes circling in one dip, shaking out gravitational waves --------
+float well(vec2 p){
+  float om=.9;
+  vec2 b1=.22*vec2(cos(t*om),sin(t*om)),b2=-b1;
+  float h=-.18/sqrt(dot(p-b1,p-b1)+.012)-.18/sqrt(dot(p-b2,p-b2)+.012);
+  float r=length(p),ph=atan(p.y,p.x);
+  h+=.05*cos(2.*ph-2.*om*t+2.*om*r/.45)*smoothstep(.25,.6,r)/sqrt(r+.2);
+  return max(h,-1.4)*.5;
+}
+void curved6(){
+  float k=s.x;
+  if(k<.08){
+    float om=.9,j=step(.5,s.y);vec2 b=.22*vec2(cos(t*om),sin(t*om))*(j*2.-1.);
+    P=vec3(b.x,well(b)-.04,b.y)+gauss3(3u)*.035;C=vec3(1.,.85,.6);A=1.2;return;
+  }
+  float g=floor(s.y*36.)/35.*2.-1.,u=s.z*2.-1.;
+  bool lineX=s.w<.5;
+  vec2 q=(k<.8?(lineX?vec2(u,g):vec2(g,u)):vec2(s.y,s.z)*2.-1.)*1.7;
+  float h=well(q);
+  P=vec3(q.x,h,q.y);
+  C=mix(vec3(.3,.7,1.),vec3(.9,.4,1.),clamp(-h*1.5,0.,1.));
+  A=(k<.8?.5:.08)*smoothstep(1.7,1.4,max(abs(q.x),abs(q.y)));
+}
+
+// ---- 7: the metaphor of a fifth dimension: every branch of a life side by side -----------------------
+void branch7(){
+  float leaf=floor(s.x*64.),u=s.y,now=nowY(20.);
+  float x=0.,z=0.;
+  for(int j=0;j<6;j++){
+    float fj=float(j),bit=mod(floor(leaf/pow(2.,fj)),2.)*2.-1.;
+    float w=.55*pow(.62,fj),gr=ease(u*6.5-fj-.3);
+    float ang=fj*1.3;
+    x+=bit*w*gr*cos(ang);z+=bit*w*gr*sin(ang);
+  }
+  float y=-1.15+2.3*u;
+  P=vec3(x,y*.66,z)*.85+gauss3(3u)*.012;
+  bool lived=leaf==37.;
+  C=mix(vec3(.9,.8,1.),pal(leaf/64.+.1)*1.1,smoothstep(.0,.4,u));
+  A=.35*(lived?2.5:1.)*lit(y,now);
+  if(lived)C=mix(C,vec3(1.,.85,.5),.6);
+}
+
+// ---- 8: a curled-up dimension: far away a line, close up a surface an ant can walk round -------------
+void compact8(){
+  float k=s.x;
+  float R=.2;
+  float x=-1.8+pow(s.y,.55)*12.;
+  vec3 ax=normalize(vec3(-1.,0.,-1.25));
+  vec3 e2=vec3(0.,1.,0.),e3=normalize(cross(ax,e2));
+  vec3 o=vec3(.9,-.1,.9);
+  if(k<.86){
+    float th=s.z*TAU;
+    float stripe=.5+.5*cos(th*6.+x*9.);
+    P=o+ax*x+(e2*cos(th)+e3*sin(th))*R;
+    C=mix(vec3(.25,.5,1.),vec3(.7,.9,1.),stripe);A=.9*(.35+.65*stripe);
+  }else{
+    // the ant: walks along and round at once, a helix on the tube
+    float lag=k<.9?0.:(k-.9)*40.;
+    float tt=t-lag;
+    float xa=.6+.25*sin(tt*.15),th=tt*1.1;
+    vec3 c=o+ax*xa+(e2*cos(th)+e3*sin(th))*(R+.015);
+    P=c+gauss3(3u)*(k<.9?.018:.006);C=k<.9?vec3(1.,.55,.2):vec3(1.,.8,.4);A=k<.9?1.5:.6*exp(-lag*.3);
+  }
+}
+
+// ---- 9: a Calabi-Yau slice (Fermat quintic), by Hanson's method ------------------------------------------
+vec2 cpow(vec2 w,float p){float r=length(w),a=atan(w.y,w.x);return pow(r,p)*vec2(cos(p*a),sin(p*a));}
+void cy9(){
+  float pc=floor(s.x*25.),k1=mod(pc,5.),k2=floor(pc/5.);
+  float a=s.y*PI*.5,b=(s.z*2.-1.)*1.05;
+  vec2 cz=vec2(cos(a)*cosh(b),-sin(a)*sinh(b)),sz=vec2(sin(a)*cosh(b),cos(a)*sinh(b));
+  vec2 z1=cpow(cz,.4),z2=cpow(sz,.4);
+  z1=rot(-TAU*k1/5.)*z1;z2=rot(-TAU*k2/5.)*z2;
+  float al=.8+t*.12;
+  P=vec3(z1.x,z2.x,cos(al)*z1.y+sin(al)*z2.y)*.85;
+  float grid=pow(.5+.5*cos(a*24.),6.)+pow(.5+.5*cos(b*14.),6.);
+  C=pal(pc/25.+t*.02)*1.1;A=.35+.6*grid;
+  P.xz=rot(t*.08)*P.xz;
+}
+
+// ---- 10: branes: two membranes with open strings stretched between and closed loops in the gap ---------
+void brane10(){
+  float k=s.x;
+  if(k<.5){
+    float side=s.y<.5?-1.:1.;
+    vec2 q=(vec2(s.z,s.w)*2.-1.)*vec2(1.8,1.2);
+    float y=side*.6+.07*sin(q.x*2.+t+side)*cos(q.y*1.6-t*.7);
+    P=vec3(q.x,y,q.y);
+    float g=pow(.5+.5*cos(q.x*14.),8.)+pow(.5+.5*cos(q.y*14.),8.);
+    C=side<0.?vec3(.4,.6,1.):vec3(1.,.5,.8);A=.3+.6*g;
+  }else if(k<.8){
+    float j=floor(s.y*18.),u=s.z;
+    vec2 qa=(vec2(hf(j,1.),hf(j,2.))*2.-1.)*vec2(1.5,1.);
+    bool across=hf(j,3.)<.6;
+    vec2 qb=across?qa+(vec2(hf(j,4.),hf(j,5.))-.5)*.6:qa+(vec2(hf(j,4.),hf(j,5.))-.5)*.5;
+    float ya=-.6,yb=across?.6:-.6;
+    vec3 pa=vec3(qa.x,ya,qa.y),pb=vec3(qb.x,yb,qb.y);
+    vec3 p=mix(pa,pb,u);
+    float m=1.+floor(hf(j,6.)*3.);
+    float amp=(across?.06:.25)*sin(PI*u*m)*sin(t*(2.+m)+j);
+    p+=vec3(amp,across?0.:abs(amp)*1.5,amp*.6);
+    P=p+gauss3(3u)*.006;C=pal(j*.11+t*.05)*1.2;A=.8;
+  }else if(k<.92){
+    float j=floor(s.y*7.),a=s.z*TAU;
+    vec3 c=vec3(sin(t*.3+j*2.)*1.3,sin(t*.5+j)*.45,cos(t*.27+j*1.4)*.9);
+    float r=.07+.03*sin(a*3.+t*4.);
+    P=c+vec3(r*cos(a),r*sin(a)*cos(j),r*sin(a)*sin(j));C=vec3(1.,.95,.7);A=.8;
+  }else{P=(vec3(s.y,s.z,s.w)*2.-1.)*vec3(1.8,.55,1.2);C=vec3(.6,.5,.9);A=.05;}
+}
+
+// ---- 11: back to the block: one life laid out in time, met one moment at a time ----------------------
+void spot11(){
+  float k=s.x,now=nowY(26.);
+  float y=-1.05+2.1*s.y;
+  if(k<.6){
+    vec3 c=youLine(y)+vec3(.75,0.,0.);
+    float r=.04+.11*smoothstep(-1.05,-.35,y)-.02*smoothstep(.6,1.05,y);
+    vec3 g=gauss3(3u);P=c+vec3(g.x,0.,g.y)*r;
+    float past=step(y,now);
+    C=mix(vec3(.45,.6,1.),vec3(1.,.6,.4),past);A=.9;
+  }else if(k<.8){
+    float j=floor(s.z*3.);
+    vec3 c=vec3(.6*sin(y*1.3+j*2.1),y,.6*cos(y*.9+j*1.7));
+    float on=smoothstep(-.2,.1,sin(y*2.+j*3.));
+    P=c+gauss3(3u)*.03;C=pal(j*.3+.6);A=.18*on;
+  }else{
+    // the spotlight: a disc of light on the present moment
+    float a=s.y*TAU,r=sqrt(s.z)*.55;
+    vec3 c=youLine(now)+vec3(.75,0.,0.);
+    P=c+vec3(r*cos(a),(s.w-.5)*.03,r*sin(a));C=vec3(1.,.92,.75);A=.12*(1.-r/.55);y=now;
+  }
+  A*=lit(y,now);
+}
+
+void shape(int id){
+  P=vec3(0.);C=vec3(1.);A=1.;Z=1.;
+  if(id==0)point0();
+  else if(id==1)line1();
+  else if(id==2)plane2();
+  else if(id==3)space3();
+  else if(id==4)tess4();
+  else if(id==5)spacetime5();
+  else if(id==6)curved6();
+  else if(id==7)branch7();
+  else if(id==8)compact8();
+  else if(id==9)cy9();
+  else if(id==10)brane10();
+  else spot11();
+}
+
+void main(){
+  s=aSeed;VID=uint(gl_VertexID);t=uTime;
+  shape(uSA);
+  vec3 p=P,c=C;float a=A,z=Z;
+  if(uMix>0.){
+    vec3 p0=p,c0=c;float a0=a,z0=z;
+    shape(uSB);
+    float m=ease(uMix*1.6-s.w*.6);
+    p=mix(p0,P,m);c=mix(c0,C,m);a=mix(a0,A,m);z=mix(z0,Z,m);
+  }
+  vec3 w=(p-uAim)*uScale+uShift;
+  vec4 v=uView*vec4(w,1.);
+  gl_Position=uProj*v;
+  float dd=-v.z;
+  float ps=uPx*z/max(dd,.02);
+  float sub=ps<1.?ps*ps:1.;
+  gl_PointSize=clamp(ps,1.,40.);
+  vA=a*uAlpha*sub*smoothstep(.12,.7,dd)*(ps>40.?1600./(ps*ps):1.);
+  if(dd<=0.)vA=0.;
+  vCol=c;
+}`;
+
+var FS=`#version 300 es
+precision mediump float;
+in vec3 vCol;in float vA;out vec4 o;
+void main(){vec2 d=gl_PointCoord*2.-1.;float r=dot(d,d);if(r>1.)discard;float f=1.-r;f*=f;o=vec4(vCol*vA*f,1.);}`;
+
+var canvas=document.getElementById("c");
+var gl=canvas.getContext("webgl2",{antialias:false,alpha:false,powerPreference:"high-performance"});
+if(!gl){document.getElementById("fail").style.display="flex";return;}
+function sh(type,src){var o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);
+  if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;}
+var prog=gl.createProgram();
+gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));
+gl.bindAttribLocation(prog,0,"aSeed");gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+var U={};["uSA","uSB","uMix","uTime","uPx","uAlpha","uScale","uN","uAim","uShift","uView","uProj"].forEach(function(n){U[n]=gl.getUniformLocation(prog,n);});
+var vao=gl.createVertexArray();gl.bindVertexArray(vao);
+var buf=gl.createBuffer();
+
+var QS=new URLSearchParams(location.search);
+var COUNTS=[60000,120000,240000];
+var qi=QS.has("n")?Math.max(0,COUNTS.indexOf(+QS.get("n")*1000)):(Math.min(screen.width,screen.height)<700?0:1);
+var N=COUNTS[qi];
+var qBtn=document.getElementById("q");
+function setCount(i){
+  qi=i;N=COUNTS[i];
+  var seed=new Float32Array(N*4),x=2463534242;
+  for(var k=0;k<seed.length;k++){x^=x<<13;x^=x>>>17;x^=x<<5;seed[k]=(x>>>0)/4294967296;}
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,seed,gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+  qBtn.textContent=(N/1000)+"k";
+}
+setCount(qi);
+qBtn.addEventListener("click",function(){setCount((qi+1)%COUNTS.length);});
+gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.disable(gl.DEPTH_TEST);
+
+var DPR=1;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,QS.has("scale")?+QS.get("scale"):2);
+  var w=Math.round(canvas.clientWidth*DPR),h=Math.round(canvas.clientHeight*DPR);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  gl.viewport(0,0,w,h);
+}
+window.addEventListener("resize",resize);resize();
+
+// ---- small matrix helpers ----
+function persp(fy,as,n,f){var t=1/Math.tan(fy/2);return [t/as,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0];}
+function look(e){
+  var z=[e[0],e[1],e[2]],l=Math.hypot(z[0],z[1],z[2]);z=[z[0]/l,z[1]/l,z[2]/l];
+  var x=[z[2],0,-z[0]];l=Math.hypot(x[0],x[2])||1;x=[x[0]/l,0,x[2]/l];
+  var y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+  return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0,
+    -(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1];
+}
+
+// ---- the Atlas ----
+var ST=[],SRC={},LADDER=[],LABEL={observed:"Established physics",math:"Mathematics",spec:"Speculative",art:"Metaphor"};
+var el=function(id){return document.getElementById(id);};
+var read=el("read"),slider=el("t"),playBtn=el("play"),sndBtn=el("snd"),infoBtn=el("info");
+var T=0,playing=false,holdT=0,leaveT=-1,shown=-1;
+function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
+// steady speed through the powers of ten, with eased ends (so a long dive does not rush its middle)
+function glide(k,e){e=e||.22;var v=1/(1-e);
+  if(k<e)return v*k*k/(2*e);if(k>1-e){var r=1-k;return 1-v*r*r/(2*e);}return v*(k-e/2);}
+var LN10=Math.LN10;
+
+function seg(T){var i=Math.min(Math.floor(T),ST.length-1),k=T-i;if(i>=ST.length-1){i=ST.length-1;k=0;}return {i:i,k:k};}
+function buildLadder(){
+  var l=el("ladder");
+  LADDER.forEach(function(r){var d=document.createElement("div");if(r.n==="t")d.className="time";
+    var sp=document.createElement("span"),b=document.createElement("b");sp.textContent=r.name;b.textContent=r.n==="t"?"+t":r.n;
+    d.appendChild(sp);d.appendChild(b);r.el=d;l.appendChild(d);});
+}
+function ladder(e){
+  LADDER.forEach(function(r){var on=r.n==="t"?e.dims.time>0:r.n<=e.dims.space;r.el.classList.toggle("on",on);r.el.classList.toggle("top",r.n===e.dims.space);});
+}
+function showText(i){
+  if(shown===i)return;shown=i;
+  var e=ST[i];
+  read.classList.add("out");
+  setTimeout(function(){
+    if(shown!==i)return;
+    el("title").textContent=e.title;
+    var chip=el("chip");chip.className="chip "+e.label;chip.textContent=LABEL[e.label]||e.label;
+    el("scale").innerHTML="";
+    var sc=document.createElement("span");sc.textContent=e.scale;el("scale").appendChild(sc);
+    el("note").textContent=e.note;
+    var dt=el("details");dt.innerHTML="";
+    e.details.forEach(function(d){var w=document.createElement("div"),h=document.createElement("h2"),p=document.createElement("p");
+      h.textContent=d.h;p.textContent=d.t;w.appendChild(h);w.appendChild(p);dt.appendChild(w);});
+    el("drawn").textContent=e.drawn?"How it is drawn: "+e.drawn:"";
+    var src=el("src");src.textContent="Sources: ";
+    e.sources.forEach(function(id,k){var so=SRC[id];if(!so)return;var a=document.createElement("a");a.href=so.url;a.target="_blank";a.rel="noopener";
+      a.textContent=so.short||so.publisher;a.title=so.title;if(k)src.appendChild(document.createTextNode(" · "));src.appendChild(a);});
+    read.classList.remove("out");
+  },shown<0?0:650);
+}
+function hideText(){if(shown===-2)return;shown=-2;read.classList.add("out");}
+
+function dwell(i){var e=ST[i];if(e.hold)return e.hold;
+  var words=(e.note+" "+e.details.map(function(d){return d.t;}).join(" ")).split(/\s+/).length;
+  return Math.max(12,Math.min(34,5+words/4.2));}
+function setPlaying(p){playing=p;playBtn.textContent=p?"Pause":"Play";if(p&&T>=ST.length-1){T=0;holdT=0;}}
+playBtn.addEventListener("click",function(){setPlaying(!playing);});
+function step(dt){
+  if(!playing)return;
+  var g=seg(T);
+  if(g.k===0){
+    if(leaveT>=0){leaveT+=dt;hideText();if(leaveT<1.1)return;leaveT=-1;T=g.i+1e-6;return;}
+    holdT+=dt;if(holdT<dwell(g.i))return;
+    if(g.i>=ST.length-1){setPlaying(false);return;}
+    holdT=0;leaveT=0;return;
+  }
+  var secs=ST[g.i].transition.secs;
+  T=Math.min(g.i+1,T+dt/secs);if(T>g.i+1-1e-6){T=g.i+1;holdT=0;}
+}
+slider.addEventListener("input",function(){T=parseFloat(slider.value);holdT=0;leaveT=-1;
+  var r=Math.round(T);if(Math.abs(T-r)<.04)T=r;});
+function go(i){T=Math.max(0,Math.min(ST.length-1,i));holdT=0;leaveT=-1;}
+infoBtn.addEventListener("click",function(){var o=read.classList.toggle("open");infoBtn.setAttribute("aria-pressed",o);});
+sndBtn.addEventListener("click",function(){var on=window.SND&&SND.toggle();sndBtn.setAttribute("aria-pressed",!!on);});
+window.addEventListener("keydown",function(e){
+  if(e.target&&e.target.tagName==="INPUT"&&e.key!==" ")return;
+  if(e.key===" "){e.preventDefault();setPlaying(!playing);}
+  else if(e.key==="ArrowRight"){go(Math.floor(T+1e-6)+1);}
+  else if(e.key==="ArrowLeft"){go(Math.ceil(T-1e-6)-1);}
+  else if(e.key==="m"||e.key==="M"){sndBtn.click();}
+});
+
+// drag to turn the view; it drifts back when let go
+var yawU=0,pitchU=0,drag=null;
+canvas.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener("pointermove",function(e){if(!drag)return;yawU-=(e.clientX-drag.x)*.006;pitchU=Math.max(-1.2,Math.min(1.2,pitchU+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY};});
+canvas.addEventListener("pointerup",function(){drag=null;});
+
+function camAt(i){var c=ST[i].camera||{};return {dist:c.dist||3.4,yaw:c.yaw||0,pitch:c.pitch||0,spin:c.spin===undefined?.03:c.spin};}
+
+var liftS=0,t0=performance.now(),last=t0,fixedT=QS.has("time")?+QS.get("time"):null;
+function frame(now){
+  var dt=Math.min(.1,(now-last)/1000);last=now;
+  step(dt);
+  var time=fixedT!==null?fixedT:((now-t0)/1000)%3600;
+  if(!drag){yawU*=Math.pow(.6,dt);pitchU*=Math.pow(.6,dt);}
+  var g=seg(T),i=g.i,k=g.k,a=ST[i],b=ST[Math.min(i+1,ST.length-1)];
+  // camera: eased between the two stages
+  var ca=camAt(i),cb=camAt(Math.min(i+1,ST.length-1)),m=ease(k);
+  var dist=ca.dist+(cb.dist-ca.dist)*m,yaw=ca.yaw+(cb.yaw-ca.yaw)*m+yawU+time*(ca.spin+(cb.spin-ca.spin)*m),pitch=ca.pitch+(cb.pitch-ca.pitch)*m+pitchU;
+  var eye=[dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw)];
+  var asp=canvas.width/canvas.height;
+  gl.uniformMatrix4fv(U.uView,false,look(eye));
+  var pm=persp(.87,asp,.02,60);
+  var hud=document.querySelector(".hud"),lift=Math.min(.42,Math.max(0,(hud.offsetHeight-70)/canvas.clientHeight));
+  liftS+=(lift-liftS)*Math.min(1,dt*2);pm[9]=-liftS;
+  gl.uniformMatrix4fv(U.uProj,false,pm);
+  gl.uniform1f(U.uTime,time);gl.uniform1f(U.uN,N);
+  var px=canvas.height*.0062*Math.sqrt(120000/N);
+  gl.uniform1f(U.uPx,px);
+  var alpha=.33*Math.min(1.6,120000/N)*(asp<1?1.25:1);
+  gl.clearColor(.012,.016,.04,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  function pass(sa,sb,mix,scale,aim,shift,al){
+    gl.uniform1i(U.uSA,sa);gl.uniform1i(U.uSB,sb);gl.uniform1f(U.uMix,mix);gl.uniform1f(U.uScale,scale);
+    gl.uniform3fv(U.uAim,aim);gl.uniform3fv(U.uShift,shift);gl.uniform1f(U.uAlpha,alpha*al);
+    gl.drawArrays(gl.POINTS,0,N);
+  }
+  var Z0=[0,0,0];
+  if(k===0||i>=ST.length-1){pass(i,i,0,1,Z0,Z0,1);}
+  else if(a.transition.type==="morph"){pass(i,i+1,ease(k),1,Z0,Z0,1);}
+  else{
+    // zoom by d e-folds towards aim: scene A flies past, scene B grows out of the aim point
+    var d=a.transition.depth,gk=glide(k),lz=d*gk,aim=a.transition.aim||Z0,e=ease(gk*1.15);
+    var shift=[aim[0]*(1-e),aim[1]*(1-e),aim[2]*(1-e)];
+    var fa=1-ease((gk-.05)/.45),fb=ease((gk-.15)/.5);
+    if(fa>0)pass(i,i,0,Math.exp(lz),aim,shift,fa);
+    if(fb>0)pass(i+1,i+1,0,Math.exp(lz-d),Z0,shift,fb);
+  }
+  // text: shown while resting on a stage, hidden while moving
+  if(k===0){if(leaveT<0)showText(i);}else if(k>.985){}else hideText();
+  if(document.activeElement!==slider)slider.value=T;
+  var cur=ST[k>.5?i+1:i];
+  el("size").textContent="Dimensions: "+cur.dims.label;
+  el("pow").textContent=cur.dims.words;
+  // the kind of claim stays on screen, moving or not, so speculation never reads as fact
+  var kd=el("kind");if(kd.dataset.l!==cur.label){kd.dataset.l=cur.label;kd.className="chip "+cur.label;kd.textContent=LABEL[cur.label]||cur.label;}
+  el("rate").textContent=k===0?(ST[i].rest||""):"";
+  ladder(cur);
+  if(window.SND)SND.update(T,k>0&&a.transition.type==="zoom");
+  requestAnimationFrame(frame);
+}
+
+function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+" "+r.status);return r.json();});}
+Promise.all([getJSON("data/stages.json"),getJSON("data/sources.json")]).then(function(d){
+  ST=d[0].stages.slice().sort(function(a,b){return a.stage-b.stage;}).slice(0,SHAPE_COUNT);
+  LADDER=d[0].ladder;
+  d[1].sources.forEach(function(so){SRC[so.id]=so;});
+  slider.max=ST.length-1;
+  var tk=el("ticks");
+  ST.forEach(function(e,k){var i=document.createElement("i");i.textContent=e.tick;i.addEventListener("click",function(){go(k);});tk.appendChild(i);});
+  buildLadder();
+  if(window.SND)SND.setup(ST);
+  function fromHash(){var h=location.hash.slice(1);if(!h)return;
+    var j=-1;ST.forEach(function(e,k){if(e.id===h)j=k;});if(j<0&&/^t\d+$/.test(h))j=parseInt(h.slice(1),10)/100;if(j>=0)go(Math.min(j,ST.length-1));}
+  fromHash();window.addEventListener("hashchange",fromHash);
+  requestAnimationFrame(frame);
+}).catch(function(err){el("note").textContent="Could not load the Atlas ("+err.message+"). Serve this folder over http, for example with: npm run serve";});
+})();
+</script>
+</body>
+</html>

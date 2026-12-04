@@ -1,0 +1,250 @@
+{
+  "version": "1.0.0",
+  "about": "The Dimensions Atlas: one record per stage. The page reads all its text, labels, sources, camera and sound from here. 'dims' is what the counter and ladder show: 'space' (spatial dimensions in that picture), 'time' (0 or 1), 'label' and 'words'. 'transition' says how the journey leaves a stage: 'morph', or 'zoom' by 'depth' e-folds towards 'aim' (a point in this stage's scene); 'secs' is how long it takes. 'details' are the three short panels; 'drawn' says what is procedural, exaggerated or a metaphor.",
+  "stages": [
+    {
+      "id": "point",
+      "stage": 0,
+      "tick": "0",
+      "title": "A point",
+      "label": "math",
+      "dims": {"space": 0, "time": 0, "label": "0", "words": "nowhere to go"},
+      "note": "Begin with nothing but a position. A point has no length, no width and no depth. There is no direction to move in, so it has zero dimensions.",
+      "details": [
+        {"h": "In plain terms", "t": "A dimension is an independent direction you can move in. The number of dimensions is how many numbers you need to say where something is. For a point, you need none."},
+        {"h": "Euclid's version", "t": "“A point is that which has no part”: the first definition of Euclid's Elements, about 300 BC."},
+        {"h": "Coming up", "t": "Each stage adds one direction at right angles to all the others. After three we run out of room to picture them, and we use other tricks."}
+      ],
+      "drawn": "a point has no size; it is drawn as a small glow.",
+      "rest": "press Play",
+      "sources": ["euclid"],
+      "camera": {"dist": 3.0, "yaw": 0, "pitch": 0.2, "spin": 0},
+      "voice": {"root": 55, "chord": [1, 2], "wave": "sine", "bright": 500, "detune": 3, "noise": 0.02, "pulse": 0.05, "bell": 0.04, "gain": 0.8},
+      "transition": {"type": "morph", "secs": 6}
+    },
+    {
+      "id": "line",
+      "stage": 1,
+      "tick": "1",
+      "title": "A line: Lineland",
+      "label": "math",
+      "dims": {"space": 1, "time": 0, "label": "1", "words": "length"},
+      "note": "Drag the point and it traces a line: one direction, forward and back. In Edwin Abbott's Flatland (1884), Lineland's people live on such a line. They can never pass each other, and all any of them ever sees of a neighbour is a single point.",
+      "details": [
+        {"h": "In plain terms", "t": "One number says where you are: how far along. You can move forward or back, and that's all."},
+        {"h": "Flatland's lesson", "t": "Lineland's King cannot imagine a second direction. When the narrator, a Square from Flatland, crosses his line, the King sees only a point that appears from nowhere."},
+        {"h": "Hold on to this", "t": "The trick of the whole journey: a being in fewer dimensions sees only a slice of a being in more."}
+      ],
+      "drawn": "the Linelanders are coloured segments; their ends glow because that is all they can see of each other.",
+      "sources": ["euclid", "abbott-flatland"],
+      "camera": {"dist": 3.0, "yaw": 0.25, "pitch": 0.25, "spin": 0},
+      "voice": {"root": 55, "chord": [1, 1.5, 2], "wave": "sine", "bright": 650, "detune": 4, "noise": 0.03, "pulse": 0.08, "bell": 0.06, "gain": 0.75},
+      "transition": {"type": "morph", "secs": 6}
+    },
+    {
+      "id": "plane",
+      "stage": 2,
+      "tick": "2",
+      "title": "A plane: Flatland",
+      "label": "math",
+      "dims": {"space": 2, "time": 0, "label": "2", "words": "length and width"},
+      "note": "Sweep the line sideways and you get a plane: length and width. Abbott's Flatlanders are polygons gliding on a tabletop world. When a Sphere visits, they cannot see it. They see only a circle that appears from nowhere, grows, shrinks and vanishes: the slices of a shape they cannot picture.",
+      "details": [
+        {"h": "In plain terms", "t": "Two numbers say where you are, like a map grid. You can turn, but never look up, because there is no up."},
+        {"h": "Flatland's lesson", "t": "The Square only understands the Sphere when it lifts him out of the plane. Then he asks: why stop at three? The Sphere has no answer."},
+        {"h": "Hold on to this", "t": "A Flatlander sees a 3D sphere only as a changing 2D circle. Keep that in mind when we meet a 4D ball and four-dimensional spacetime."}
+      ],
+      "drawn": "the Sphere is drawn faintly so you can see what the Flatlanders cannot; its slice in their world is the bright circle. The square's edges are coloured by direction, and keep those colours as it climbs.",
+      "sources": ["abbott-flatland"],
+      "camera": {"dist": 3.4, "yaw": 0.3, "pitch": 0.6, "spin": 0.02},
+      "voice": {"root": 65.4, "chord": [1, 1.5, 2, 2.5], "wave": "sine", "bright": 800, "detune": 5, "noise": 0.03, "pulse": 0.1, "bell": 0.08, "gain": 0.7},
+      "transition": {"type": "morph", "secs": 7}
+    },
+    {
+      "id": "space",
+      "stage": 3,
+      "tick": "3",
+      "title": "Space: depth",
+      "label": "observed",
+      "dims": {"space": 3, "time": 0, "label": "3", "words": "length, width and depth"},
+      "note": "Lift the plane and you have depth: the three directions of the space we move through. Flatland's shapes rise with it: the square is dragged up into a cube, the triangle gains a peak and becomes a tetrahedron, the circle swells into a sphere, the other polygons become prisms. And just as the Sphere showed itself to Flatland, a four-dimensional ball passing through our space would look like a sphere that appears from a point, swells, shrinks and vanishes.",
+      "details": [
+        {"h": "In plain terms", "t": "Three numbers, three axes at right angles: left–right, back–forward, down–up. There is no room for a fourth at right angles to all three, not in any space we can see."},
+        {"h": "Flatland's lesson", "t": "The growing and shrinking golden sphere is what a 4D ball would look like to us: one 3D slice at a time, like the Sphere's circle in Flatland."},
+        {"h": "What physics says", "t": "Space as we measure it has three dimensions. Whether there are more, too small to notice, comes later."}
+      ],
+      "drawn": "each shape rises from where it stood in Flatland, and the new direction (up) is green; the 4D ball's passage is a thought experiment, not something seen.",
+      "sources": ["abbott-flatland", "euclid"],
+      "camera": {"dist": 3.4, "yaw": 0.6, "pitch": 0.35, "spin": 0.02},
+      "voice": {"root": 73.4, "chord": [1, 1.5, 2, 3], "wave": "triangle", "bright": 900, "detune": 5, "noise": 0.04, "pulse": 0.12, "bell": 0.1, "gain": 0.65},
+      "transition": {"type": "morph", "secs": 7}
+    },
+    {
+      "id": "tesseract",
+      "stage": 4,
+      "tick": "4D",
+      "title": "A fourth direction: the tesseract",
+      "label": "math",
+      "dims": {"space": 4, "time": 0, "label": "4", "words": "a fourth direction of space, in mathematics"},
+      "note": "Do it once more. Drag the cube along a fourth direction, at right angles to all three, and it sweeps out a tesseract: 16 corners, 32 edges, 8 cubes. The triangle's family goes on too: add a fifth corner joined to the other four and the tetrahedron becomes a 5-cell. We can't see either, only their shadows, as a drawing on paper is the shadow of a cube.",
+      "details": [
+        {"h": "The pattern", "t": "Point, line, square, cube, tesseract: each is the last dragged along a new direction, so the corners double: 1, 2, 4, 8, 16. Point, line, triangle, tetrahedron, 5-cell: each adds a corner joined to all the others. Mathematics can keep going; only our eyes stop at three."},
+        {"h": "Flatland's lesson", "t": "Flatland met the Sphere one circle at a time. We can meet a 4D ball the same way: the golden column is its slices laid side by side, small, large, small, with the one lit that would be passing through our space now."},
+        {"h": "What physics says", "t": "No fourth direction of space has been seen at any scale we can reach. In physics, the fourth dimension is time. That's next."}
+      ],
+      "drawn": "perspective projections from 4D; edge colours show which of the four directions each edge runs along (gold is the new one). Now and then the tesseract folds back to a cube and is dragged out again. The column of slices is drawn small and side by side for comparison.",
+      "sources": ["mathworld-tesseract", "mathworld-pentatope", "abbott-flatland"],
+      "camera": {"dist": 3.3, "yaw": 0.3, "pitch": 0.3, "spin": 0},
+      "voice": {"root": 82.4, "chord": [1, 1.5, 2, 2.25, 3], "wave": "triangle", "bright": 1100, "detune": 8, "noise": 0.04, "pulse": 0.18, "bell": 0.14, "gain": 0.6},
+      "transition": {"type": "morph", "secs": 8}
+    },
+    {
+      "id": "spacetime",
+      "stage": 5,
+      "tick": "Time",
+      "title": "Time: spacetime",
+      "label": "observed",
+      "dims": {"space": 3, "time": 1, "label": "3 + 1", "words": "three of space, one of time"},
+      "note": "In physics, the fourth dimension is time. Relativity weaves it with space into one fabric, spacetime. Here one direction of space is dropped so time can run upward, and every thing becomes a worldline: the whole of its history. A rock has one; so do you. The glowing slice is ‘now’. All you ever see is a slice, the way a Flatlander sees a circle.",
+      "details": [
+        {"h": "In plain terms", "t": "Seen from outside time, you would not be a body but a ‘spacetime worm’ stretching from birth to death. The star is a straight line, standing still; its planet is a helix."},
+        {"h": "What physics says", "t": "Observers moving at different speeds disagree on what happens ‘at the same time’ (Einstein, 1905), so space and time can't be cleanly separated (Minkowski, 1908). The cone marks what one moment can ever affect."},
+        {"h": "Still argued", "t": "Many take this as a ‘block universe’, past and future equally real. Whether time truly flows is still debated by physicists and philosophers."}
+      ],
+      "drawn": "one dimension of space is left out to make room for time; worldlines and their paths are illustrative.",
+      "sources": ["minkowski-1908", "einstein-1905", "sep-becoming"],
+      "camera": {"dist": 3.6, "yaw": 0.5, "pitch": 0.25, "spin": 0.02},
+      "voice": {"root": 98, "chord": [1, 1.5, 2, 3, 4], "wave": "sine", "bright": 1200, "detune": 5, "noise": 0.03, "pulse": 0.06, "bell": 0.16, "gain": 0.65},
+      "transition": {"type": "morph", "secs": 8}
+    },
+    {
+      "id": "curved",
+      "stage": 6,
+      "tick": "Curve",
+      "title": "Spacetime curves",
+      "label": "observed",
+      "dims": {"space": 3, "time": 1, "label": "3 + 1", "words": "curved by what it holds"},
+      "note": "Mass and energy curve spacetime, and that curve is what we feel as gravity (Einstein, 1915). Two black holes circling each other shake the fabric, sending out gravitational waves. LIGO first caught such waves on 14 September 2015, from a merger about 1.3 billion years ago.",
+      "details": [
+        {"h": "In plain terms", "t": "Things in free fall follow the straightest paths they can through curved spacetime. Near a mass, the straightest path bends: an orbit, or a fall."},
+        {"h": "What physics says", "t": "Tested many times over a century. In 2015 LIGO caught gravitational waves directly, matching the prediction for two merging black holes."},
+        {"h": "How we see it", "t": "LIGO's detectors measure lengths of 4 km changing by far less than the width of a proton as a wave passes."}
+      ],
+      "drawn": "the dip is a picture of curvature on one slice of space, and ‘down’ is not a real direction. Wave heights are hugely exaggerated.",
+      "sources": ["einstein-1915", "ligo-2016"],
+      "camera": {"dist": 3.4, "yaw": 0.2, "pitch": 0.55, "spin": 0.02},
+      "voice": {"root": 82.4, "chord": [1, 1.5, 2, 3], "wave": "sine", "bright": 700, "detune": 6, "noise": 0.06, "pulse": 0.9, "bell": 0.05, "gain": 0.75},
+      "transition": {"type": "morph", "secs": 8}
+    },
+    {
+      "id": "branches",
+      "stage": 7,
+      "tick": "5?",
+      "title": "A fifth dimension of possibilities?",
+      "label": "art",
+      "dims": {"space": 3, "time": 1, "label": "3 + 1 (+ a metaphor)", "words": "every branch, side by side"},
+      "note": "A popular picture: step off your timeline at right angles to time itself and see every version of events side by side, every choice branching, everything everywhere all at once. If 3D is a still photograph and 4D is the whole film laid out on a table, this 5D is every alternative cut of the film. It is a lovely image, and it is a metaphor, not physics.",
+      "details": [
+        {"h": "In plain terms", "t": "The highlighted path is the one lived; the others are the might-have-beens. The moving slice is still ‘now’."},
+        {"h": "What physics says", "t": "The Many-Worlds interpretation (Everett, 1957) does say the quantum state branches at every measurement. But the branches live in the mathematics of that state, not along an extra direction of space."},
+        {"h": "Can it be tested?", "t": "Not so far: Many-Worlds predicts the same results as other interpretations of quantum mechanics, so no experiment can yet tell them apart."}
+      ],
+      "drawn": "an artistic picture of branching timelines; nothing in physics draws it this way.",
+      "sources": ["sep-many-worlds", "everett-1957"],
+      "camera": {"dist": 3.5, "yaw": 0.4, "pitch": 0.2, "spin": 0.03},
+      "voice": {"root": 98, "chord": [1, 1.2, 1.5, 1.8, 2.4], "wave": "sine", "bright": 1500, "detune": 9, "noise": 0.03, "pulse": 0.15, "bell": 0.3, "gain": 0.6},
+      "transition": {"type": "zoom", "secs": 9, "depth": 2.5, "aim": [0, 0, 0]}
+    },
+    {
+      "id": "curled",
+      "stage": 8,
+      "tick": "4+1",
+      "title": "Curled-up dimensions",
+      "label": "spec",
+      "dims": {"space": 4, "time": 1, "label": "4 + 1", "words": "one extra, curled up small"},
+      "note": "Could space have extra directions too small to notice? From far away a tightrope is a line; to an ant on it, it is a surface it can walk round. In 1921 Theodor Kaluza added a fifth dimension to Einstein's equations, and the equations of electromagnetism fell out. In 1926 Oskar Klein suggested it is curled into a circle far too small to see.",
+      "details": [
+        {"h": "In plain terms", "t": "Far down the tube it shrinks to a line, as an extra dimension would look to us. Close up, the ant can go along and round at once: two directions where we saw one."},
+        {"h": "What physics says", "t": "A real idea and still a live one, but no extra dimension has been found. The Large Hadron Collider has looked for signs, such as energy vanishing into them, and seen none so far."},
+        {"h": "How small?", "t": "Small enough to have escaped every experiment so far. If they exist, they may be unimaginably smaller than an atom's nucleus."}
+      ],
+      "drawn": "the tube's width is hugely exaggerated, and the ant is an analogy.",
+      "sources": ["klein-1926", "cern-extra-dimensions"],
+      "camera": {"dist": 3.2, "yaw": 0.15, "pitch": 0.3, "spin": 0},
+      "voice": {"root": 110, "chord": [1, 1.5, 2, 3], "wave": "sine", "bright": 1300, "detune": 6, "noise": 0.04, "pulse": 0.3, "bell": 0.15, "gain": 0.6},
+      "transition": {"type": "zoom", "secs": 10, "depth": 3.5, "aim": [0.52, 0.1, 0.43]}
+    },
+    {
+      "id": "calabi-yau",
+      "stage": 9,
+      "tick": "9+1",
+      "title": "Six hidden dimensions",
+      "label": "spec",
+      "dims": {"space": 9, "time": 1, "label": "9 + 1", "words": "string theory: six curled up at every point"},
+      "note": "String theory says the smallest things are tiny vibrating strings, and its mathematics only hangs together in ten dimensions: nine of space and one of time. The six extra ones could be curled up at every point of space into a shape like this, a Calabi–Yau space. Its shape would help decide which particles and forces we see.",
+      "details": [
+        {"h": "In plain terms", "t": "Like the ant's tube, but with six hidden directions instead of one, folded into a knot of extraordinary shape. Different shapes, different laws of physics."},
+        {"h": "What physics says", "t": "String theory is a candidate for joining quantum mechanics and gravity, not established physics. It has not been tested by experiment, and it allows a vast number of possible shapes."},
+        {"h": "How it is drawn", "t": "This is a real mathematical object: a 2D slice of a six-dimensional Calabi–Yau (the Fermat quintic), projected into 3D by Andrew Hanson's 1994 method."}
+      ],
+      "drawn": "slice and projection by Hanson's method; the slow turn rotates the hidden directions into view. Colours mark its 25 patches.",
+      "sources": ["green-schwarz-1984", "chsw-1985", "hanson-1994"],
+      "camera": {"dist": 3.3, "yaw": 0.2, "pitch": 0.3, "spin": 0.02},
+      "voice": {"root": 123.5, "chord": [1, 1.25, 1.5, 1.875, 2.25, 3], "wave": "sine", "bright": 1700, "detune": 7, "noise": 0.03, "pulse": 0.2, "bell": 0.28, "gain": 0.55},
+      "transition": {"type": "morph", "secs": 8}
+    },
+    {
+      "id": "branes",
+      "stage": 10,
+      "tick": "10+1",
+      "title": "Eleven: M-theory",
+      "label": "spec",
+      "dims": {"space": 10, "time": 1, "label": "10 + 1", "words": "M-theory: strings, membranes and the space between"},
+      "note": "In 1995 Edward Witten argued that the five versions of string theory are corners of one larger theory in eleven dimensions, later called M-theory. It adds membranes, or ‘branes’. In some models our whole universe is a brane: strings of matter end on it, while closed loops, the carriers of gravity, can leak into the space between.",
+      "details": [
+        {"h": "In plain terms", "t": "Picture our universe as a sheet floating in a bigger space. Most things are stuck to the sheet; gravity alone can wander off it, which might be why gravity is so weak."},
+        {"h": "What physics says", "t": "M-theory is incomplete: nobody yet knows its full equations. Brane-world models (Randall and Sundrum, 1999) make predictions that colliders have looked for and seen none so far."},
+        {"h": "How many, then?", "t": "Everyday physics and relativity: 4. Superstring theory: 10. M-theory: 11. Only the first four have been seen."}
+      ],
+      "drawn": "two branes, open strings between and on them, closed loops in the gap; all illustrative, with ten dimensions drawn in three.",
+      "sources": ["witten-1995", "randall-sundrum-1999", "cern-extra-dimensions"],
+      "camera": {"dist": 3.6, "yaw": 0.45, "pitch": 0.3, "spin": 0.02},
+      "voice": {"root": 130.8, "chord": [1, 1.5, 2, 3, 4, 6], "wave": "sine", "bright": 2000, "detune": 10, "noise": 0.05, "pulse": 0.3, "bell": 0.25, "gain": 0.5},
+      "transition": {"type": "morph", "secs": 9}
+    },
+    {
+      "id": "spotlight",
+      "stage": 11,
+      "tick": "Now",
+      "title": "The moving now",
+      "label": "art",
+      "dims": {"space": 3, "time": 1, "label": "3 + 1", "words": "back home, one moment at a time"},
+      "note": "Back to the block: your life laid out in four dimensions, birth to death, all of it there at once. Yet you meet it one moment at a time, as if a spotlight were moving along it. Physics' equations have no special ‘now’. Why experience seems to flow is one of the deepest open questions, shared by physics, philosophy and the science of the mind.",
+      "details": [
+        {"h": "In plain terms", "t": "Warm is the past, cool is the future; the light is the present. The other faint threads are the people your life crosses."},
+        {"h": "What physics says", "t": "Relativity gives no single universal ‘now’: each observer's slice of spacetime is tilted differently. Nothing in the theory picks out the moment you call present."},
+        {"h": "Still open", "t": "Is the flow of time real, or something minds add? Philosophers of time and consciousness disagree, and so do physicists."}
+      ],
+      "drawn": "the spotlight is a metaphor for experience; nothing in physics moves along a worldline like this.",
+      "rest": "the end, for now",
+      "sources": ["sep-becoming", "sep-temporal-consciousness"],
+      "camera": {"dist": 3.4, "yaw": 0.3, "pitch": 0.25, "spin": 0.02},
+      "voice": {"root": 110, "chord": [1, 1.5, 2, 3], "wave": "sine", "bright": 1000, "detune": 4, "noise": 0.02, "pulse": 0.07, "bell": 0.12, "gain": 0.7},
+      "transition": {"type": "morph", "secs": 8}
+    }
+  ],
+  "ladder": [
+    {"n": "t", "name": "time"},
+    {"n": 0, "name": "point"},
+    {"n": 1, "name": "line"},
+    {"n": 2, "name": "plane"},
+    {"n": 3, "name": "space"},
+    {"n": 4, "name": "4th direction · Kaluza–Klein"},
+    {"n": 5, "name": ""},
+    {"n": 6, "name": ""},
+    {"n": 7, "name": ""},
+    {"n": 8, "name": ""},
+    {"n": 9, "name": "string theory"},
+    {"n": 10, "name": "M-theory"}
+  ]
+}
